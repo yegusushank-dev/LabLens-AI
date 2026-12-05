@@ -1,5 +1,6 @@
 import streamlit as st
 import random
+import re
 from datetime import datetime
 
 # ============================================================
@@ -18,25 +19,232 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-.block-container {padding-top: 1.4rem; padding-bottom: 3rem;}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+/* Deep Navy Cyber-Grid Canvas */
+.stApp {
+    background-color: #050a18;
+    background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16), transparent 38%),
+        radial-gradient(circle at 82% 15%, rgba(139, 92, 246, 0.18), transparent 42%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+    color: #e2e8f0;
+    font-family: 'Inter', sans-serif;
+}
+
+.block-container {
+    padding-top: 1.2rem;
+    padding-bottom: 3.5rem;
+    max-width: 1260px;
+}
+
+/* Frosted Glass Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, rgba(8, 16, 36, 0.94) 0%, rgba(11, 20, 44, 0.94) 100%) !important;
+    backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+h1, h2, h3 { color: #f8fafc !important; letter-spacing: -0.02em; }
+p, li, label, .stMarkdown { color: #cbd5e1; line-height: 1.6; }
+code, pre { font-family: 'JetBrains Mono', monospace !important; }
+
+/* 3D Perspective Academy Header Banner */
+.academy-banner {
+    position: relative;
+    padding: 1.6rem 2rem;
+    border-radius: 22px;
+    background: linear-gradient(125deg, rgba(13, 24, 52, 0.92) 0%, rgba(36, 25, 78, 0.88) 55%, rgba(14, 34, 68, 0.92) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    box-shadow: 0 22px 50px rgba(2, 6, 23, 0.8), 0 0 28px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255,255,255,0.16);
+    margin-bottom: 1.3rem;
+    overflow: hidden;
+}
+.academy-pill {
+    display: inline-block;
+    padding: 0.25rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    margin-bottom: 0.5rem;
+}
+.academy-title {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 52%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0 0 0.35rem 0;
+}
+.academy-sub { color: #cbd5e1; font-size: 0.98rem; margin: 0; max-width: 760px; }
+
+/* Floating 3D Geometric Shapes */
+.geo-orb {
+    position: absolute; right: 34px; top: 20px; width: 78px; height: 78px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #67e8f9, #3b82f6 48%, #4f46e5 80%, #1e1b4b 100%);
+    box-shadow: 0 0 38px rgba(56, 189, 248, 0.55), inset -10px -10px 18px rgba(0,0,0,0.55);
+    animation: float3D 4.8s ease-in-out infinite;
+}
+.geo-prism {
+    position: absolute; right: 132px; bottom: 16px; width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #c084fc, #6366f1);
+    box-shadow: 0 0 22px rgba(192, 132, 252, 0.55);
+    transform: rotate(28deg);
+    animation: spinFloat 6s ease-in-out infinite;
+}
+@keyframes float3D {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-9px); }
+}
+@keyframes spinFloat {
+    0%, 100% { transform: rotate(28deg) translateY(0px); }
+    50% { transform: rotate(42deg) translateY(-6px); }
+}
+
+/* 3-Column 3D Perspective Showcase Panels */
+.showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.15rem;
+    margin: 1.1rem 0 1.5rem 0;
+    perspective: 1200px;
+}
+.panel-3d {
+    background: linear-gradient(165deg, rgba(13, 24, 48, 0.92) 0%, rgba(8, 15, 34, 0.95) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 18px;
+    padding: 1.25rem 1.3rem;
+    box-shadow: 0 18px 40px rgba(2, 6, 23, 0.78), 0 0 22px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255,255,255,0.14);
+    transition: transform 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease;
+}
+.panel-left  { transform: rotateY(5deg) translateY(4px); }
+.panel-mid   { transform: translateY(-6px); border-color: rgba(129, 140, 248, 0.55); box-shadow: 0 24px 48px rgba(2, 6, 23, 0.85), 0 0 28px rgba(99, 102, 241, 0.24); }
+.panel-right { transform: rotateY(-5deg) translateY(4px); }
+.panel-3d:hover {
+    transform: rotateY(0deg) translateY(-8px) scale(1.015);
+    border-color: #38bdf8;
+    box-shadow: 0 26px 54px rgba(56, 189, 248, 0.28);
+}
+.panel-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4);
+    font-size: 1.15rem; margin-bottom: 0.65rem;
+}
+.panel-title { font-size: 1.15rem; font-weight: 700; color: #f8fafc; margin-bottom: 0.25rem; }
+.panel-desc  { font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.85rem; }
+.panel-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.45rem 0.65rem; border-radius: 9px;
+    background: rgba(30, 41, 59, 0.52); border: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 0.82rem; color: #e2e8f0; margin-bottom: 0.42rem;
+}
+.tag-cyan   { color: #38bdf8; font-weight: 600; font-size: 0.76rem; }
+.tag-violet { color: #c084fc; font-weight: 600; font-size: 0.76rem; }
+.tag-amber  { color: #fbbf24; font-weight: 600; font-size: 0.76rem; }
+
+/* 4-Card 3D Stat Strip */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.9rem;
+    margin-bottom: 1.1rem;
+}
+.stat-card {
+    background: linear-gradient(145deg, rgba(16, 27, 56, 0.88), rgba(11, 18, 38, 0.92));
+    border: 1px solid rgba(99, 102, 241, 0.32);
+    border-radius: 16px;
+    padding: 0.95rem 1.1rem;
+    box-shadow: 0 12px 28px rgba(2, 6, 23, 0.55);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.stat-card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+.stat-label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-val   { font-size: 1.55rem; font-weight: 800; color: #ffffff; margin: 0.15rem 0; }
+.stat-sub   { font-size: 0.78rem; color: #38bdf8; }
+
+/* Interactive Chapter Cards & Expanders */
+div[data-testid="stExpander"] {
+    background: rgba(12, 21, 44, 0.78) !important;
+    border: 1px solid rgba(56, 189, 248, 0.24) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 10px 26px rgba(2, 6, 23, 0.5);
+    margin-bottom: 0.65rem;
+    transition: transform 0.22s ease, border-color 0.22s ease;
+}
+div[data-testid="stExpander"]:hover {
+    border-color: rgba(56, 189, 248, 0.6) !important;
+    transform: translateY(-2px);
+}
+
 .analogy-box {
-    padding: 0.95rem 1.15rem;
-    border-left: 4px solid #3b82f6;
-    background: rgba(59, 130, 246, 0.08);
-    border-radius: 8px;
-    margin: 0.6rem 0 1rem 0;
+    padding: 1.05rem 1.25rem;
+    border-left: 4px solid #38bdf8;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.1));
+    border-radius: 12px;
+    margin: 0.75rem 0 1.2rem 0;
 }
-.jargon-card {
-    padding: 0.8rem 1rem;
-    border-left: 4px solid #10b981;
-    background: rgba(16, 185, 129, 0.07);
-    border-radius: 8px;
-    margin: 0.5rem 0 1rem 0;
+
+/* Sleek Aesthetic Assessment Containers (Non-Cartoon) */
+div[data-testid="stForm"] {
+    background: rgba(10, 18, 38, 0.84);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.65);
 }
-div[data-testid="stProgressBar"] > div > div {border-radius: 10px;}
+div[role="radiogroup"] > label {
+    background: rgba(22, 33, 62, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px;
+    padding: 0.55rem 0.9rem;
+    margin-bottom: 0.4rem;
+    transition: all 0.2s ease;
+}
+div[role="radiogroup"] > label:hover {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: #38bdf8;
+    transform: translateX(4px);
+}
+
+/* Glowing Progress Bar & Buttons */
+div[data-testid="stProgressBar"] > div > div {
+    background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%) !important;
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
+}
+button[kind="primary"] {
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%) !important;
+    border: 1px solid rgba(125, 211, 252, 0.45) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.38) !important;
+}
+button[kind="secondary"] {
+    background: rgba(13, 23, 46, 0.82) !important;
+    border: 1px solid rgba(56, 189, 248, 0.25) !important;
+    color: #e2e8f0 !important;
+    border-radius: 10px !important;
+}
+button[kind="secondary"]:hover {
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}
+div[data-testid="stCodeBlock"] {
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.5);
+}
 </style>
 """, unsafe_allow_html=True)
-
 # ------------------------ CURRICULUM -------------------------
 # 28 focused chapters across 6 levels.
 # Every chapter includes:
@@ -3982,6 +4190,7 @@ DEFAULTS = {
     "completed_lessons": [],
     "quiz_attempts": {},
     "latest_quiz_result": {},
+    "topic_question_attempts": {},
     "level_exam_level": None,
     "level_questions": None,
     "level_answers": {},
@@ -4043,11 +4252,17 @@ def start_level_exam(level_name):
     rng.shuffle(primary_pool)
     rng.shuffle(prereq_pool)
 
-    # Fill up to 25 questions: prioritize all questions from this level, then sample prerequisite review questions
+    # Build exactly 25 questions. Use this level first, then prerequisite review.
+    # Some early levels contain fewer than 25 unique bank questions, so fill the
+    # remaining slots by drawing additional questions from the available pool.
     chosen = primary_pool[:25]
-    if len(chosen) < 25 and prereq_pool:
-        needed = 25 - len(chosen)
-        chosen.extend(prereq_pool[:needed])
+    if len(chosen) < 25:
+        chosen.extend(prereq_pool[:25 - len(chosen)])
+
+    available_pool = primary_pool + prereq_pool
+    if len(chosen) < 25 and available_pool:
+        chosen.extend(rng.choices(available_pool, k=25 - len(chosen)))
+
     rng.shuffle(chosen)
 
     st.session_state.level_exam_level = level_name
@@ -4057,33 +4272,33 @@ def start_level_exam(level_name):
     st.session_state.level_score = None
 
 def start_finale_exam():
-    """Generate a fresh, non-repeating 25-question jumbled diagnostic paper across all 28 lessons."""
-    all_questions = []
-    for lesson in LESSONS:
-        for q_idx, q in enumerate(QUIZZES.get(lesson["id"], [])):
-            all_questions.append((lesson["id"], lesson["title"], lesson["level"], q_idx, q))
-
+    """Generate a fresh 50-question paper with no repeated chapter/type pair."""
     rng = random.Random()
-    # Try up to 12 shuffles to ensure a different question set & order from previous attempts
+    kinds = ["single", "multiple", "descriptive", "match", "coding"]
+    all_pairs = [
+        (lesson_index, kind)
+        for lesson_index in range(len(LESSONS))
+        for kind in kinds
+    ]
+
     selected = None
-    for _ in range(12):
-        rng.shuffle(all_questions)
-        # Ensure balanced sampling across all 28 lessons first, then fill cleanly
-        by_lesson = {}
-        for item in all_questions:
-            by_lesson.setdefault(item[0], []).append(item)
-        lesson_ids = list(by_lesson.keys())
-        rng.shuffle(lesson_ids)
-        candidate = [by_lesson[lid][0] for lid in lesson_ids[:25]]
-        rng.shuffle(candidate)
-        sig = tuple((x[0], x[3]) for x in candidate)
-        if sig not in st.session_state.seen_finale_signatures:
-            st.session_state.seen_finale_signatures.append(sig)
+    # Each paper has 50 unique chapter/type combinations. Across 28 chapters,
+    # this gives a large pool for unlimited fresh retakes.
+    for _ in range(50):
+        candidate_pairs = rng.sample(all_pairs, min(50, len(all_pairs)))
+        candidate = build_mixed_exam(candidate_pairs)
+        signature = tuple(
+            (item["chapter_id"], item["question"]["type"]) for item in candidate
+        )
+        if signature not in st.session_state.seen_finale_signatures:
+            st.session_state.seen_finale_signatures.append(signature)
             selected = candidate
             break
+
     if selected is None:
-        rng.shuffle(all_questions)
-        selected = all_questions[:25]
+        # Extremely unlikely fallback: still create a valid fresh randomized paper.
+        candidate_pairs = rng.sample(all_pairs, min(50, len(all_pairs)))
+        selected = build_mixed_exam(candidate_pairs)
 
     st.session_state.finale_questions = selected
     st.session_state.finale_answers = {}
@@ -4097,6 +4312,304 @@ def progress_count():
 def quiz_passed(index):
     result = st.session_state.quiz_attempts.get(lesson_quiz_key(index))
     return bool(result and result.get("passed"))
+
+
+# -------------------- MIXED ASSESSMENT ENGINE -----------------
+
+def build_mixed_question(lesson_index, question_type):
+    """Create a topic-grounded question while retaining the original MCQ bank."""
+    lesson = LESSONS[lesson_index]
+    jargon = lesson.get("jargon", [])
+    base_questions = get_questions(lesson_index)
+
+    if question_type == "single":
+        q = random.choice(base_questions)
+        return {
+            "type": "single", "title": "Single-choice question",
+            "prompt": q[0], "options": q[1], "correct": q[2],
+            "explanations": q[3], "code": q[4]
+        }
+
+    if question_type == "multiple":
+        term, synonyms, meaning, daily_example = random.choice(jargon)
+        options = [
+            f"Synonyms: {synonyms}",
+            f"Meaning: {meaning}",
+            f"Daily-life connection: {daily_example}",
+            f"{term} is an unrelated C header file."
+        ]
+        return {
+            "type": "multiple", "title": "Multiple-select question",
+            "prompt": f"Select ALL statements that correctly describe **{term}**.",
+            "options": options, "correct": [0, 1, 2],
+            "explanation": f"{term} means: {meaning} Synonyms: {synonyms}.",
+            "code": lesson["simple_example"]["code"]
+        }
+
+    if question_type == "descriptive":
+        term, synonyms, meaning, daily_example = random.choice(jargon)
+        # Small, transparent rubric: exact topic terms plus key words from the
+        # lesson's own definition. This is partial-credit keyword matching,
+        # not a claim of human-level semantic understanding.
+        stop = {
+            "that", "this", "with", "from", "when", "where", "which", "what",
+            "into", "them", "they", "their", "then", "than", "also", "only",
+            "such", "like", "your", "used", "uses", "using", "does", "each",
+            "kind", "place", "value", "values", "data", "holds", "tells",
+            "code", "more", "less", "same", "every", "while", "after",
+            "before", "over", "under", "have", "will", "and", "the", "for"
+        }
+        synonym_words = [
+            w for w in re.findall(r"[A-Za-z_]{3,}", synonyms.lower())
+            if w not in stop
+        ]
+        meaning_words = []
+        for word in re.findall(r"[A-Za-z_]{4,}", meaning.lower()):
+            if word not in stop and word not in meaning_words:
+                meaning_words.append(word)
+        # Four rubric dimensions allow partial credit for correct paraphrases:
+        # naming the concept, giving a synonym, explaining its core meaning,
+        # and describing its purpose/action.
+        rubric = [
+            [term.lower()],
+            synonym_words[:8] or [term.lower()],
+            meaning_words[:6] or [term.lower()],
+            meaning_words[6:12] or meaning_words[:6] or [term.lower()]
+        ]
+        return {
+            "type": "descriptive", "title": "Descriptive answer",
+            "prompt": f"Explain **{term}** in your own words. Include its meaning and, if possible, a simple example.",
+            "term": term, "meaning": meaning, "synonyms": synonyms,
+            "daily_example": daily_example, "rubric": rubric,
+            "explanation": f"Expected topic: {term}. {meaning} A useful everyday connection is: {daily_example}",
+            "code": lesson["simple_example"]["code"]
+        }
+
+    if question_type == "match":
+        selected = random.sample(jargon, min(3, len(jargon)))
+        pairs = [{"term": item[0], "definition": item[2]} for item in selected]
+        definitions = [p["definition"] for p in pairs]
+        shuffled = definitions[:]
+        random.shuffle(shuffled)
+        return {
+            "type": "match", "title": "Match the following",
+            "prompt": "Match each technical term with its correct meaning.",
+            "pairs": pairs, "choices": shuffled,
+            "explanation": "Each term must be paired with the definition given in this chapter's Technical Words Decoded section.",
+            "code": lesson["simple_example"]["code"]
+        }
+
+    # Coding task: use the chapter's existing beginner practice prompt and
+    # assess code structure plus chapter-relevant tokens from its worked example.
+    if question_type == "coding":
+        ex = lesson["simple_example"]
+        code_tokens = re.findall(r"[A-Za-z_][A-Za-z_0-9]*|==|!=|<=|>=|\+\+|--|\*|&|\[\]", ex["code"])
+        ignore = {
+            "include", "stdio", "h", "int", "void", "main", "printf",
+            "return", "const", "double", "char", "float", "long", "size_t"
+        }
+        relevant = []
+        for token in code_tokens:
+            if token not in ignore and token not in relevant and len(token) > 1:
+                relevant.append(token)
+        return {
+            "type": "coding", "title": "Write a C program",
+            "prompt": f"Write a C program for this chapter task: **{lesson['practice']['Easy']}**",
+            "hint": f"Your chapter's worked example is: {ex['title']}. Use the concepts taught in this chapter.",
+            "rubric": relevant[:5],
+            "explanation": f"Your code should solve the task using the chapter concepts. Reference example: {ex['title']}.",
+            "code": ex["code"]
+        }
+
+    raise ValueError(f"Unknown question type: {question_type}")
+
+
+def build_topic_paper(lesson_index):
+    return [
+        build_mixed_question(lesson_index, kind)
+        for kind in ("single", "multiple", "descriptive", "match", "coding")
+    ]
+
+
+def build_mixed_exam(question_pairs):
+    """Build a mixed-format paper from (chapter_index, question_type) pairs."""
+    questions = []
+    for lesson_index, kind in question_pairs:
+        questions.append({
+            "chapter_index": lesson_index,
+            "chapter_id": LESSONS[lesson_index]["id"],
+            "chapter_title": LESSONS[lesson_index]["title"],
+            "question": build_mixed_question(lesson_index, kind)
+        })
+    return questions
+
+
+def evaluate_mixed_question(question, answer):
+    """Return a score from 0.0 to 1.0 with a topic-specific explanation."""
+    kind = question["type"]
+
+    if kind == "single":
+        # Streamlit radio returns the selected OPTION TEXT, while the original
+        # QUIZZES bank stores the correct answer as an integer option index.
+        # Normalize both formats before comparing or reading explanations.
+        options = question.get("options", [])
+        correct = question.get("correct")
+        if isinstance(answer, int):
+            chosen_index = answer
+        elif answer in options:
+            chosen_index = options.index(answer)
+        else:
+            chosen_index = None
+
+        ok = chosen_index == correct
+        explanations = question.get("explanations", [])
+        if chosen_index is None:
+            feedback = "No answer selected."
+        elif isinstance(explanations, (list, tuple)):
+            feedback_index = correct if ok else chosen_index
+            feedback = (
+                explanations[feedback_index]
+                if isinstance(feedback_index, int) and 0 <= feedback_index < len(explanations)
+                else "Review the explanation for the correct option."
+            )
+        elif isinstance(explanations, dict):
+            feedback_index = correct if ok else chosen_index
+            feedback = explanations.get(feedback_index, explanations.get(str(feedback_index), "Review the explanation for the correct option."))
+        else:
+            feedback = str(explanations) if explanations else "Review the explanation for the correct option."
+
+        correct_text = options[correct] if isinstance(correct, int) and 0 <= correct < len(options) else "Correct option unavailable"
+        return float(ok), feedback, correct_text
+
+    if kind == "multiple":
+        chosen = set(answer or [])
+        correct = set(question["correct"])
+        if not chosen:
+            return 0.0, "No options selected. Select every correct statement.", [question["options"][i] for i in sorted(correct)]
+        # Correct selections earn credit; incorrect selections lose credit.
+        raw = len(chosen & correct) - len(chosen - correct)
+        score = max(0.0, raw / len(correct))
+        return score, question["explanation"], [question["options"][i] for i in sorted(correct)]
+
+    if kind == "descriptive":
+        text_answer = (answer or "").strip().lower()
+        if not text_answer:
+            return 0.0, "No descriptive answer was entered.", question["meaning"]
+        answer_words = set(re.findall(r"[a-z_]{3,}", text_answer))
+        answer_stems = {word.rstrip("s") for word in answer_words}
+        matched = []
+        for group_index, keyword_group in enumerate(question["rubric"], start=1):
+            if any(
+                keyword in answer_words
+                or keyword.rstrip("s") in answer_stems
+                or keyword in text_answer
+                for keyword in keyword_group
+            ):
+                matched.append(group_index)
+        score = len(matched) / max(1, len(question["rubric"]))
+        if score == 0:
+            feedback = "No topic-specific rubric points were matched. The response does not demonstrate this chapter concept, so it receives 0 marks."
+        else:
+            feedback = (
+                f"Topic match: {len(matched)}/{len(question['rubric'])} rubric points. "
+                f"To earn more marks, explain the missing parts of the definition in your own words."
+            )
+        return score, feedback + " " + question["explanation"], question["meaning"]
+
+    if kind == "match":
+        chosen = answer or {}
+        correct_count = 0
+        correct_pairs = {}
+        for pair in question["pairs"]:
+            term = pair["term"]
+            correct_pairs[term] = pair["definition"]
+            if chosen.get(term) == pair["definition"]:
+                correct_count += 1
+        score = correct_count / max(1, len(question["pairs"]))
+        return score, f"You matched {correct_count} of {len(question['pairs'])} pairs correctly.", correct_pairs
+
+    if kind == "coding":
+        code = (answer or "").lower()
+        if not code.strip():
+            return 0.0, "No code was submitted.", question["code"]
+        base_tokens = ["#include", "main", "printf"]
+        structural = sum(1 for token in base_tokens if token in code)
+        rubric = question["rubric"]
+        relevant = sum(1 for token in rubric if token.lower() in code)
+        total = len(base_tokens) + len(rubric)
+        score = min(1.0, (structural + relevant) / max(1, total))
+        if structural == 0 and relevant == 0:
+            score = 0.0
+            feedback = "The submission does not look like a C program or contain chapter-related code. 0 marks."
+        else:
+            feedback = (
+                f"Automated code-structure check: {structural}/3 basic C structure checks and "
+                f"{relevant}/{len(rubric)} chapter-token checks matched. "
+                "This is a basic rubric check, not a real C compiler or full logic test."
+            )
+        return score, feedback, question["code"]
+
+    return 0.0, "Unsupported question type.", ""
+
+
+def render_mixed_question(question, widget_prefix):
+    """Render one question; returns the answer in a consistent format."""
+    kind = question["type"]
+    st.markdown(f"**{question['title']}**")
+    st.markdown(question["prompt"])
+
+    if kind == "single":
+        return st.radio(
+            "Choose one answer", question["options"], index=None,
+            key=f"{widget_prefix}_single", label_visibility="collapsed"
+        )
+
+    if kind == "multiple":
+        selected = []
+        for option_index, option in enumerate(question["options"]):
+            if st.checkbox(option, key=f"{widget_prefix}_multi_{option_index}"):
+                selected.append(option_index)
+        return selected
+
+    if kind == "descriptive":
+        return st.text_area(
+            "Write your explanation in your own words",
+            key=f"{widget_prefix}_descriptive", height=120
+        )
+
+    if kind == "match":
+        result = {}
+        for pair_index, pair in enumerate(question["pairs"]):
+            result[pair["term"]] = st.selectbox(
+                pair["term"], ["-- Select a meaning --"] + question["choices"],
+                key=f"{widget_prefix}_match_{pair_index}"
+            )
+            if result[pair["term"]] == "-- Select a meaning --":
+                result[pair["term"]] = None
+        return result
+
+    if kind == "coding":
+        st.caption(question["hint"])
+        return st.text_area(
+            "Write your C code here",
+            key=f"{widget_prefix}_coding", height=180,
+            placeholder="#include <stdio.h>\nint main(void) {\n    // Write your solution\n    return 0;\n}"
+        )
+
+    return None
+
+
+def render_mixed_review(question, answer, result, number):
+    score, feedback, correct_answer = result
+    st.markdown(f"**Q{number} — {question['title']}**")
+    st.markdown(question["prompt"])
+    st.write(f"**Marks:** {score:.2f} / 1")
+    st.info(feedback)
+    st.caption(f"Reference answer: {correct_answer}")
+    if question.get("code"):
+        with st.expander("View chapter code example"):
+            st.code(question["code"], language="c")
+
 
 # ----------------------------- SIDEBAR ------------------------
 
@@ -4131,27 +4644,89 @@ with st.sidebar:
     st.caption(f"Topic quizzes passed: {passed_quizzes} / {len(LESSONS)}")
     st.caption(f"Level exams passed: {sum(1 for v in st.session_state.level_best_scores.values() if v >= 18)} / 6")
     st.caption(f"Grand Finale runs: {len(st.session_state.finale_history)}")
-
 # ---------------------------- DASHBOARD -----------------------
 
 if st.session_state.page == "Dashboard":
-    st.title("Welcome to LabLens AI v5.0")
-    st.subheader("Plain-English C17 Mastery — Every Technical Term Decoded with Synonyms & Daily-Life Analogies.")
-    st.write(
-        "Follow the **3-Stage Mastery Path**:\n"
-        "1. **Learn C + Topic Assessments:** Study each of the 28 chapters (with Jargon Decoders, Daily-Life Analogies, Simple & Challenging code dry runs, and Debugging Labs) and pass its 5-question check.\n"
-        "2. **Level Checkpoints (6 Levels × 25 Questions):** After finishing each level, take a dedicated 25-question checkpoint exam.\n"
-        "3. **Grand Finale (Unlimited Dynamic Retests):** Take as many jumbled 25-question diagnostic papers across all 28 chapters as you want—every wrong answer shows both why it failed and a runnable C code example."
+    studied_now = progress_count()
+    quizzes_now = sum(1 for i in range(len(LESSONS)) if quiz_passed(i))
+    levels_now = sum(1 for v in st.session_state.level_best_scores.values() if v >= 18)
+    best_finale = max(st.session_state.finale_history) if st.session_state.finale_history else None
+    pct = int((studied_now / len(LESSONS)) * 100)
+    rank_title = (
+        "Systems Architect" if studied_now >= 24 else
+        "Pointer Specialist" if studied_now >= 13 else
+        "Control Flow Builder" if studied_now >= 4 else
+        "C17 Lab Cadet"
     )
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Chapters", f"{progress_count()} / {len(LESSONS)}")
-    c2.metric("Topic Quizzes Passed", f"{sum(1 for i in range(len(LESSONS)) if quiz_passed(i))} / {len(LESSONS)}")
-    c3.metric("Level Checkpoints", f"{sum(1 for v in st.session_state.level_best_scores.values() if v >= 18)} / 6")
-    best_finale = max(st.session_state.finale_history) if st.session_state.finale_history else None
-    c4.metric("Best Grand Finale", f"{best_finale} / 25" if best_finale is not None else "Not taken")
+    st.markdown(f"""
+    <div class="academy-banner">
+        <div class="geo-orb"></div>
+        <div class="geo-prism"></div>
+        <div class="academy-pill">ISO C17 FUTURISTIC LEARNING LAB · RANK: {rank_title}</div>
+        <h1 class="academy-title">LabLens AI — C17 Coding Academy</h1>
+        <p class="academy-sub">Master C from RAM addresses to data structures. Every technical term decoded with plain-English synonyms, daily-life analogies, memory maps, and 3-tier mixed-format diagnostic exams.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.progress(progress_count() / len(LESSONS))
+    st.markdown(f"""
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-label">📘 Chapters Studied</div>
+            <div class="stat-val">{studied_now} / {len(LESSONS)}</div>
+            <div class="stat-sub">{pct}% Curriculum Complete</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🧠 Mixed Topic Quizzes</div>
+            <div class="stat-val">{quizzes_now} / {len(LESSONS)}</div>
+            <div class="stat-sub">5 Formats / Chapter</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🏅 Level Checkpoints</div>
+            <div class="stat-val">{levels_now} / 6</div>
+            <div class="stat-sub">25 Qs per Level Exam</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🏆 Grand Finale Best</div>
+            <div class="stat-val">{f"{best_finale:.1f} / 50" if best_finale is not None else "Ready"}</div>
+            <div class="stat-sub">50 Mixed-Format Qs</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="showcase-grid">
+        <div class="panel-3d panel-left">
+            <div class="panel-icon">📘</div>
+            <div class="panel-title">Structured Courses</div>
+            <div class="panel-desc">28 segregated C17 chapters built with zero skipped prerequisites.</div>
+            <div class="panel-row"><span>01 · Foundations & I/O</span><span class="tag-cyan">Ch 01–03</span></div>
+            <div class="panel-row"><span>02 · Control & Recursion</span><span class="tag-cyan">Ch 04–07</span></div>
+            <div class="panel-row"><span>03 · Arrays, Strings & Sort</span><span class="tag-cyan">Ch 08–12</span></div>
+            <div class="panel-row"><span>04 · Pointers & Heap RAM</span><span class="tag-violet">Ch 13–16</span></div>
+        </div>
+        <div class="panel-3d panel-mid">
+            <div class="panel-icon">⚡</div>
+            <div class="panel-title">Practice & Diagnostics</div>
+            <div class="panel-desc">Interactive dry runs, bug labs, and 3-tier mixed testing.</div>
+            <div class="panel-row"><span>Worked C17 Dry Runs</span><span class="tag-amber">56 Traces</span></div>
+            <div class="panel-row"><span>Hands-On Debugging Labs</span><span class="tag-amber">28 Bugs</span></div>
+            <div class="panel-row"><span>Level Checkpoint Exams</span><span class="tag-cyan">6 × 25 Qs</span></div>
+            <div class="panel-row"><span>Grand Finale Papers</span><span class="tag-violet">50 Mixed Qs</span></div>
+        </div>
+        <div class="panel-3d panel-right">
+            <div class="panel-icon">🔍</div>
+            <div class="panel-title">Quick References</div>
+            <div class="panel-desc">Instant plain-English jargon decoder and C17 syntax blueprints.</div>
+            <div class="panel-row"><span># Synonyms & Analogies</span><span class="tag-cyan">100+ Terms</span></div>
+            <div class="panel-row"><span>Visual Memory Maps</span><span class="tag-cyan">28 Diagrams</span></div>
+            <div class="panel-row"><span>GCC Sanitizer Flags</span><span class="tag-violet">C17 Strict</span></div>
+            <div class="panel-row"><span>C17 Cheatsheet Snippets</span><span class="tag-cyan">Ready</span></div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.progress(studied_now / len(LESSONS))
 
     st.markdown("### 6-Level Curriculum & Checkpoint Roadmap")
     for lvl in get_all_levels():
@@ -4180,44 +4755,74 @@ if st.session_state.page == "Dashboard":
 # ------------------------------ LEARN -------------------------
 
 elif st.session_state.page == "Learn C":
-    st.title("📚 Learn C — Plain-English Chapter Studio")
     lesson_titles = [f"Ch {x['id']} · {x['title']} ({x['level']})" for x in LESSONS]
+    current_idx = min(st.session_state.selected_lesson, len(LESSONS) - 1)
+    lesson_preview = LESSONS[current_idx]
+    is_studied = lesson_preview["id"] in st.session_state.completed_lessons
+
+    st.markdown(f"""
+    <div class="academy-banner">
+        <div class="geo-orb"></div>
+        <div class="geo-prism"></div>
+        <div class="academy-pill">{lesson_preview['level']} · CHAPTER {lesson_preview['id']} OF {len(LESSONS)} · {'✅ STUDIED' if is_studied else '📘 IN PROGRESS'}</div>
+        <h1 class="academy-title">Chapter {lesson_preview['id']}: {lesson_preview['title']}</h1>
+        <p class="academy-sub">{lesson_preview['summary']}</p>
+    </div>
+    """, unsafe_allow_html=True)
+
     selected_label = st.selectbox(
         "Choose a chapter",
         lesson_titles,
-        index=min(st.session_state.selected_lesson, len(LESSONS) - 1),
-        key="lesson_selector"
+        index=current_idx,
+        key=f"lesson_selector_{st.session_state.selected_lesson}"
     )
     idx = lesson_titles.index(selected_label)
-    st.session_state.selected_lesson = idx
+    if idx != st.session_state.selected_lesson:
+        st.session_state.selected_lesson = idx
+        st.rerun()
     lesson = LESSONS[idx]
 
-    st.markdown(f"## Chapter {lesson['id']}: {lesson['title']}")
-    st.caption(f"{lesson['level']}  |  {lesson['summary']}")
+    st.markdown(f"""
+    <div class="showcase-grid">
+        <div class="panel-3d panel-left">
+            <div class="panel-icon">🔤</div>
+            <div class="panel-title">Jargon Decoded</div>
+            <div class="panel-desc">{len(lesson['jargon'])} key technical terms translated with plain synonyms.</div>
+            <div class="panel-row"><span>Analogies & Synonyms</span><span class="tag-cyan">Included</span></div>
+        </div>
+        <div class="panel-3d panel-mid">
+            <div class="panel-icon">💻</div>
+            <div class="panel-title">Worked C17 Labs</div>
+            <div class="panel-desc">Simple + Challenging programs with step-by-step dry runs.</div>
+            <div class="panel-row"><span>Memory Map + Bug Lab</span><span class="tag-violet">Interactive</span></div>
+        </div>
+        <div class="panel-3d panel-right">
+            <div class="panel-icon">🎯</div>
+            <div class="panel-title">Practice & Mastery</div>
+            <div class="panel-desc">Easy, Medium & Hard coding tasks + 5-format quiz.</div>
+            <div class="panel-row"><span>Chapter Status</span><span class="tag-amber">{'Completed' if is_studied else 'Active'}</span></div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    # 1. Daily-Life Analogy
     st.markdown(
         f"""<div class="analogy-box"><strong>🌍 Daily-Life Analogy & Mental Model:</strong><br>{lesson['analogy']}</div>""",
         unsafe_allow_html=True
     )
 
-    # 2. Jargon & Synonym Decoder
     st.markdown("### 🔤 Technical Words Decoded (Synonyms, Meaning & Daily-Life Parallel)")
     for term, synonyms, meaning, daily_ex in lesson["jargon"]:
         with st.expander(f"📘 **{term}** — *Synonyms: {synonyms}*", expanded=True):
             st.markdown(f"- **Plain Meaning:** {meaning}\n- **Daily-Life Example:** {daily_ex}")
 
-    # 3. Visual Memory / Execution Diagram
     st.markdown("### 🗺️ Visual Memory & Execution Map")
     st.code(lesson["visual"], language="text")
 
-    # 4. Core Concepts
     st.markdown("### 📖 Core Concepts (Why, How & When)")
     for heading, explanation in lesson["concepts"]:
         with st.expander(heading, expanded=True):
             st.markdown(explanation)
 
-    # 5. Simple & Challenging Examples with Dry Runs
     st.markdown("### 💻 Worked Code Examples & Step-by-Step Dry Runs")
     tab_simple, tab_hard = st.tabs([
         f"1️⃣ {lesson['simple_example']['title']}",
@@ -4244,7 +4849,6 @@ elif st.session_state.page == "Learn C":
             for step_num, step_text in enumerate(ex["dry_run"], start=1):
                 st.markdown(f"**Step {step_num}:** {step_text}")
 
-    # 6. Debugging Lab
     st.markdown("### 🛠️ Debugging Lab (Find & Fix the Bug)")
     dbg = lesson["debug_lab"]
     st.warning(f"**Challenge:** {dbg['prompt']}")
@@ -4253,7 +4857,6 @@ elif st.session_state.page == "Learn C":
         st.markdown(f"**Why it fails:**\n{dbg['diagnosis']}")
         st.code(dbg["fixed_code"], language="c")
 
-    # 7. Pitfalls & Tiered Practice
     col_m, col_p = st.columns(2)
     with col_m:
         st.markdown("### ⚠️ Common Pitfalls")
@@ -4287,19 +4890,52 @@ elif st.session_state.page == "Learn C":
 # ------------------------ TOPIC ASSESSMENTS -------------------
 
 elif st.session_state.page == "Topic Assessments":
-    st.title("🧠 Tier 1 · Chapter Topic Assessments (5 Questions)")
-    st.write("Pass mark: **4/5**. Every answer explains why your choice is right or wrong AND shows a C code example.")
+    passed_q_total = sum(1 for i in range(len(LESSONS)) if quiz_passed(i))
+    st.markdown(f"""
+    <div class="academy-banner">
+        <div class="geo-orb"></div>
+        <div class="geo-prism"></div>
+        <div class="academy-pill">TIER 1 MIXED DIAGNOSTIC LAB · {passed_q_total} / {len(LESSONS)} CHAPTERS PASSED</div>
+        <h1 class="academy-title">Mixed Chapter Topic Assessments</h1>
+        <p class="academy-sub">5 distinct question formats per chapter: Single-Choice, Multiple-Select, Descriptive, Match-the-Following & C Coding with partial-credit rubric grading.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
     lesson_labels = [f"Ch {x['id']} · {x['title']}" for x in LESSONS]
     chosen = st.selectbox(
-        "Select a chapter",
-        lesson_labels,
+        "Select a chapter", lesson_labels,
         index=min(st.session_state.selected_lesson, len(LESSONS) - 1),
         key="assessment_topic"
     )
     idx = lesson_labels.index(chosen)
+    st.session_state.selected_lesson = idx
     lesson = LESSONS[idx]
-    questions = get_questions(idx)
+    prior = st.session_state.quiz_attempts.get(lesson["id"])
+
+    st.markdown(f"""
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-label">📘 Target Chapter</div>
+            <div class="stat-val">Ch {lesson['id']}</div>
+            <div class="stat-sub">{lesson['level']}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🎯 Pass Threshold</div>
+            <div class="stat-val">4.0 / 5</div>
+            <div class="stat-sub">Partial Credit Enabled</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🏅 Best Score</div>
+            <div class="stat-val">{f"{prior['score']} / 5" if prior else "—"}</div>
+            <div class="stat-sub">{'Passed' if (prior and prior['passed']) else 'Ready to Attempt'}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🧩 Format Mix</div>
+            <div class="stat-val">5 Types</div>
+            <div class="stat-sub">MCQ · Multi · Desc · Match · Code</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     if lesson["id"] not in st.session_state.completed_lessons:
         st.warning(f"Study **Chapter {lesson['id']}: {lesson['title']}** and mark it studied first.")
@@ -4308,93 +4944,119 @@ elif st.session_state.page == "Topic Assessments":
             go("Learn C")
             st.rerun()
     else:
-        prior = st.session_state.quiz_attempts.get(lesson["id"])
-        if prior:
-            st.info(f"Best recorded score: **{prior['score']}/{len(questions)}** ({'Passed' if prior['passed'] else 'Not passed'}) · {prior['attempted_at']}")
+        latest = st.session_state.latest_quiz_result.get(lesson["id"])
+        attempt = st.session_state.topic_question_attempts.get(lesson["id"], 0)
 
-        with st.form(f"topic_quiz_{lesson['id']}"):
-            answers = {}
-            for q_index, (question, options, correct, opt_explanations, code_proof) in enumerate(questions):
-                st.markdown(f"**Q{q_index + 1}. {question}**")
-                answers[q_index] = st.radio(
-                    f"Question {q_index + 1}",
-                    options,
-                    index=None,
-                    key=f"topic_{lesson['id']}_{q_index}",
-                    label_visibility="collapsed"
+        if latest is None:
+            paper = build_topic_paper(idx)
+            with st.form(f"topic_mixed_form_{lesson['id']}_{attempt}"):
+                answers = []
+                for q_index, question in enumerate(paper):
+                    st.divider()
+                    answers.append(render_mixed_question(
+                        question, f"topic_{lesson['id']}_{attempt}_{q_index}"
+                    ))
+                submitted = st.form_submit_button(
+                    "Submit Mixed Chapter Assessment", type="primary",
+                    use_container_width=True
                 )
-            submitted = st.form_submit_button("Submit Chapter Quiz", type="primary", use_container_width=True)
 
-        if submitted:
-            if any(v is None for v in answers.values()):
-                st.error("Please answer all 5 questions before submitting.")
-            else:
-                score = 0
+            if submitted:
+                results = [
+                    evaluate_mixed_question(question, answer)
+                    for question, answer in zip(paper, answers)
+                ]
+                score = round(sum(item[0] for item in results), 2)
                 review = []
-                for q_index, (question, options, correct, opt_explanations, code_proof) in enumerate(questions):
-                    chosen_idx = options.index(answers[q_index])
-                    is_correct = (chosen_idx == correct)
-                    score += int(is_correct)
+                for question, answer, result in zip(paper, answers, results):
                     review.append({
-                        "question": question,
-                        "selected": answers[q_index],
-                        "selected_why": opt_explanations[chosen_idx],
-                        "correct": options[correct],
-                        "correct_why": opt_explanations[correct],
-                        "code_proof": code_proof,
-                        "is_correct": is_correct
+                        "question": question, "answer": answer,
+                        "score": result[0], "feedback": result[1],
+                        "correct_answer": result[2]
                     })
 
-                passed = score >= 4
+                passed = score >= 4.0
                 st.session_state.latest_quiz_result[lesson["id"]] = {
-                    "score": score,
-                    "passed": passed,
-                    "review": review
+                    "score": score, "passed": passed, "review": review
                 }
                 old = st.session_state.quiz_attempts.get(lesson["id"])
                 if old is None or score >= old["score"]:
                     st.session_state.quiz_attempts[lesson["id"]] = {
-                        "score": score,
-                        "passed": passed,
+                        "score": score, "passed": passed,
                         "attempted_at": datetime.now().strftime("%d %b %Y, %I:%M %p")
                     }
-
-        latest = st.session_state.latest_quiz_result.get(lesson["id"])
-        if latest:
+                st.rerun()
+        else:
             st.divider()
             if latest["passed"]:
-                st.success(f"🎉 Passed! You scored **{latest['score']}/5** on Chapter {lesson['id']}.")
+                st.success(f"Passed! You scored **{latest['score']}/5** on Chapter {lesson['id']}.")
             else:
-                st.error(f"You scored **{latest['score']}/5** (4/5 needed). Review the explanation and C example below.")
+                st.warning(
+                    f"You scored **{latest['score']}/5** (4/5 needed). "
+                    "Review the feedback and try again."
+                )
 
-            for item in latest["review"]:
-                icon = "✅" if item["is_correct"] else "❌"
-                with st.expander(f"{icon} {item['question']}", expanded=(not item["is_correct"])):
-                    st.markdown(f"**Your choice:** `{item['selected']}`")
-                    if item["is_correct"]:
-                        st.success(f"**Why this is right:** {item['correct_why']}")
-                    else:
-                        st.error(f"**Why your choice is wrong:** {item['selected_why']}")
-                        st.info(f"**Correct answer:** `{item['correct']}` — {item['correct_why']}")
-                    st.markdown("**C Code Example:**")
-                    st.code(item["code_proof"], language="c")
+            for number, item in enumerate(latest["review"], start=1):
+                question = item["question"]
+                with st.expander(
+                    f"{'✅' if item['score'] >= 0.75 else '📝'} Q{number}: {question['title']}",
+                    expanded=(item["score"] < 1)
+                ):
+                    render_mixed_review(
+                        question, item["answer"],
+                        (item["score"], item["feedback"], item["correct_answer"]),
+                        number
+                    )
+
+            if st.button("Retake This Chapter Assessment", type="primary", use_container_width=True):
+                st.session_state.latest_quiz_result.pop(lesson["id"], None)
+                st.session_state.topic_question_attempts[lesson["id"]] = attempt + 1
+                st.rerun()
 
 # -------------------- LEVEL CHECKPOINTS (25 Qs) ---------------
 
 elif st.session_state.page == "Level Checkpoints (25 Qs)":
-    st.title("🏅 Tier 2 · Level Checkpoint Exams (25 Questions per Level)")
-    st.write(
-        "There are **6 Levels** in the course. After completing a level, take its dedicated **25-question checkpoint** "
-        "(combining that level's chapters with cumulative prerequisite concepts). Pass mark: **18/25 (72%)**."
-    )
-
     levels = get_all_levels()
+    passed_lvls = sum(1 for v in st.session_state.level_best_scores.values() if v >= 18)
+
+    st.markdown(f"""
+    <div class="academy-banner">
+        <div class="geo-orb"></div>
+        <div class="geo-prism"></div>
+        <div class="academy-pill">TIER 2 MILESTONE EXAMS · {passed_lvls} / 6 LEVELS CLEARED</div>
+        <h1 class="academy-title">Level Checkpoint Exams (25 Questions)</h1>
+        <p class="academy-sub">Comprehensive 25-question checkpoint exams for each of the 6 C17 mastery levels, blending current-level concepts with cumulative prerequisites.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown(f"""
+    <div class="showcase-grid">
+        <div class="panel-3d panel-left">
+            <div class="panel-icon">🧱</div>
+            <div class="panel-title">Levels 1 & 2</div>
+            <div class="panel-desc">Foundations, Operators, Branching, Loops & Recursion.</div>
+            <div class="panel-row"><span>Level 1 Best</span><span class="tag-cyan">{st.session_state.level_best_scores.get(levels[0], '—')} / 25</span></div>
+            <div class="panel-row"><span>Level 2 Best</span><span class="tag-cyan">{st.session_state.level_best_scores.get(levels[1], '—')} / 25</span></div>
+        </div>
+        <div class="panel-3d panel-mid">
+            <div class="panel-icon">🧠</div>
+            <div class="panel-title">Levels 3 & 4</div>
+            <div class="panel-desc">Arrays, Strings, Sorting & Complete Pointers Mastery.</div>
+            <div class="panel-row"><span>Level 3 Best</span><span class="tag-violet">{st.session_state.level_best_scores.get(levels[2], '—')} / 25</span></div>
+            <div class="panel-row"><span>Level 4 Best</span><span class="tag-violet">{st.session_state.level_best_scores.get(levels[3], '—')} / 25</span></div>
+        </div>
+        <div class="panel-3d panel-right">
+            <div class="panel-icon">⚙️</div>
+            <div class="panel-title">Levels 5 & 6</div>
+            <div class="panel-desc">Structs, Unions, Files, Bitwise, Linked Lists & Architecture.</div>
+            <div class="panel-row"><span>Level 5 Best</span><span class="tag-amber">{st.session_state.level_best_scores.get(levels[4], '—')} / 25</span></div>
+            <div class="panel-row"><span>Level 6 Best</span><span class="tag-amber">{st.session_state.level_best_scores.get(levels[5], '—')} / 25</span></div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     default_lvl_idx = levels.index(st.session_state.level_exam_level) if st.session_state.level_exam_level in levels else 0
     selected_level = st.selectbox("Choose a Level Checkpoint", levels, index=default_lvl_idx)
-
-    best_for_lvl = st.session_state.level_best_scores.get(selected_level)
-    if best_for_lvl is not None:
-        st.info(f"Best score for **{selected_level}**: **{best_for_lvl} / 25** ({'Passed' if best_for_lvl >= 18 else 'Not Passed'})")
 
     if st.button(f"Generate 25-Question Exam for {selected_level}", type="primary"):
         start_level_exam(selected_level)
@@ -4406,7 +5068,7 @@ elif st.session_state.page == "Level Checkpoints (25 Qs)":
             score = st.session_state.level_score or 0
             st.metric(f"{selected_level} Score", f"{score} / 25", delta="PASSED" if score >= 18 else "NEEDS REVIEW")
             if score >= 18:
-                st.success(f"🎉 Excellent! You passed the **{selected_level}** 25-question checkpoint!")
+                st.success(f"Excellent! You passed the **{selected_level}** 25-question checkpoint!")
             else:
                 st.warning("Below 18/25. Study the explanations and C code examples for every missed question below, then retest.")
 
@@ -4459,88 +5121,138 @@ elif st.session_state.page == "Level Checkpoints (25 Qs)":
 # ------------------------ GRAND FINALE ------------------------
 
 elif st.session_state.page == "Grand Finale":
-    st.title("🏆 Tier 3 · Grand Finale — Unlimited Jumbled Diagnostic Tests")
-    st.write(
-        "Take **unlimited** jumbled 25-question diagnostic papers drawn dynamically across **all 28 chapters**. "
-        "Every single retest generates a fresh combination of chapters and questions. "
-        "For every wrong answer, you get **both** a plain-English diagnosis AND a **C code example**."
-    )
+    runs = len(st.session_state.finale_history)
+    best_f = max(st.session_state.finale_history) if st.session_state.finale_history else None
 
-    if st.session_state.finale_history:
-        st.caption(f"Attempts taken: {len(st.session_state.finale_history)} · Past scores: {st.session_state.finale_history}")
+    st.markdown(f"""
+    <div class="academy-banner">
+        <div class="geo-orb"></div>
+        <div class="geo-prism"></div>
+        <div class="academy-pill">TIER 3 INFINITE DIAGNOSTIC ARENA · ATTEMPTS: {runs} · BEST: {f"{best_f:.1f}/50" if best_f is not None else "READY"}</div>
+        <h1 class="academy-title">Grand Finale — 50-Question Mixed-Format Exam</h1>
+        <p class="academy-sub">Unlimited, non-repeating 50-question diagnostic papers rotating across Single-Choice, Multiple-Select, Descriptive, Match-the-Following & C Coding across all 28 chapters.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
     if st.session_state.finale_questions is None:
-        if st.button("Start Grand Finale Test #1 (25 Jumbled Questions)", type="primary"):
+        st.markdown("""
+        <div class="showcase-grid">
+            <div class="panel-3d panel-left">
+                <div class="panel-icon">🔀</div>
+                <div class="panel-title">50 Unique Pairs</div>
+                <div class="panel-desc">Every retest draws a brand-new 50-question chapter/format mix.</div>
+                <div class="panel-row"><span>Deduplication Engine</span><span class="tag-cyan">Active</span></div>
+            </div>
+            <div class="panel-3d panel-mid">
+                <div class="panel-icon">🧩</div>
+                <div class="panel-title">5 Assessment Modes</div>
+                <div class="panel-desc">MCQ, Multi-Select, Descriptive, Matching & Live C Coding.</div>
+                <div class="panel-row"><span>Partial-Credit Rubric</span><span class="tag-violet">Enabled</span></div>
+            </div>
+            <div class="panel-3d panel-right">
+                <div class="panel-icon">💻</div>
+                <div class="panel-title">Live C17 Code Proofs</div>
+                <div class="panel-desc">Every single question includes a reference C snippet on review.</div>
+                <div class="panel-row"><span>Mastery Benchmark</span><span class="tag-amber">36 / 50 (72%)</span></div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        if st.button("Start Grand Finale Test #1 (50 Mixed Questions)", type="primary", use_container_width=True):
             start_finale_exam()
             st.rerun()
+
     elif st.session_state.finale_submitted:
         score = st.session_state.finale_score or 0
-        st.metric("Grand Finale Score", f"{score} / 25", delta="MASTERED" if score >= 18 else "KEEP PRACTISING")
-        if score >= 18:
-            st.success("🎉 Outstanding! You passed this Grand Finale diagnostic round. Generate another test anytime to challenge a fresh mix of topics!")
+        st.metric("Grand Finale Score", f"{score:.2f} / 50", delta="MASTERED" if score >= 36 else "KEEP PRACTISING")
+        if score >= 36:
+            st.success("Excellent! You passed this Grand Finale diagnostic round.")
         else:
-            st.warning("Below 18/25. Study the explanation and C code example for each missed question below, then launch a fresh test.")
+            st.warning("Below 36/50. Review the topic feedback and code examples, then generate a fresh paper.")
 
-        for i, (ch_id, ch_title, ch_lvl, _, (question, options, correct, opt_explanations, code_proof)) in enumerate(st.session_state.finale_questions):
-            sel_idx = st.session_state.finale_answers.get(i)
-            is_correct = (sel_idx == correct)
-            with st.expander(f"{'✅' if is_correct else '❌'} Q{i + 1} [Ch {ch_id} · {ch_title}]: {question}", expanded=(not is_correct)):
-                st.caption(f"Topic Source: {ch_lvl} -> Chapter {ch_id}: {ch_title}")
-                if sel_idx is not None:
-                    st.markdown(f"**Your answer:** `{options[sel_idx]}`")
-                    if not is_correct:
-                        st.error(f"**Why your answer was wrong:** {opt_explanations[sel_idx]}")
-                st.info(f"**Correct answer:** `{options[correct]}` — {opt_explanations[correct]}")
-                st.markdown("**Runnable C Code Example Proving This Concept:**")
-                st.code(code_proof, language="c")
+        for i, item in enumerate(st.session_state.finale_questions):
+            question = item["question"]
+            answer = st.session_state.finale_answers.get(i)
+            result = evaluate_mixed_question(question, answer)
+            with st.expander(
+                f"{'✅' if result[0] >= 0.75 else '📝'} Q{i + 1} · Ch {item['chapter_id']} — {question['title']}",
+                expanded=(result[0] < 1)
+            ):
+                st.caption(f"Chapter: {item['chapter_title']}")
+                render_mixed_review(question, answer, result, i + 1)
 
-        if st.button("🔄 Generate Brand-New Grand Finale Test (Fresh Jumbled Questions)", type="primary", use_container_width=True):
+        if st.button("Generate Brand-New Grand Finale Test", type="primary", use_container_width=True):
             start_finale_exam()
             st.rerun()
+
     else:
         attempt_num = len(st.session_state.finale_history) + 1
-        st.info(f"Grand Finale Attempt #{attempt_num} — 25 jumbled questions across 25 distinct chapters.")
-        with st.form("grand_finale_form"):
-            for i, (ch_id, ch_title, ch_lvl, _, (question, options, correct, opt_explanations, code_proof)) in enumerate(st.session_state.finale_questions):
-                st.markdown(f"**Q{i + 1}.** {question}")
-                chosen = st.radio(
-                    f"Finale Q{i + 1}",
-                    options,
-                    index=None,
-                    key=f"finale_q_{attempt_num}_{i}",
-                    label_visibility="collapsed"
+        st.info(f"Grand Finale Attempt #{attempt_num} — 50 mixed-format questions.")
+        with st.form(f"grand_finale_mixed_form_{attempt_num}"):
+            answers = {}
+            for i, item in enumerate(st.session_state.finale_questions):
+                st.divider()
+                st.caption(f"Q{i + 1} · Chapter {item['chapter_id']}: {item['chapter_title']}")
+                answers[i] = render_mixed_question(
+                    item["question"], f"finale_{attempt_num}_{i}"
                 )
-                if chosen is not None:
-                    st.session_state.finale_answers[i] = options.index(chosen)
-            submit_fin = st.form_submit_button("Submit Grand Finale Paper", type="primary", use_container_width=True)
+            submit_fin = st.form_submit_button(
+                "Submit Grand Finale Paper", type="primary", use_container_width=True
+            )
 
         if submit_fin:
-            missing = [i + 1 for i in range(25) if i not in st.session_state.finale_answers]
-            if missing:
-                st.error(f"Please answer all 25 questions before submitting. Unanswered: {missing}")
-            else:
-                score = sum(
-                    1 for i, (_, _, _, _, (_, _, correct, _, _)) in enumerate(st.session_state.finale_questions)
-                    if st.session_state.finale_answers[i] == correct
-                )
-                st.session_state.finale_score = score
-                st.session_state.finale_submitted = True
-                st.session_state.finale_history.append(score)
-                st.rerun()
+            results = [
+                evaluate_mixed_question(item["question"], answers[i])
+                for i, item in enumerate(st.session_state.finale_questions)
+            ]
+            score = round(sum(result[0] for result in results), 2)
+            st.session_state.finale_answers = answers
+            st.session_state.finale_score = score
+            st.session_state.finale_submitted = True
+            st.session_state.finale_history.append(score)
+            st.rerun()
 
 # --------------------------- PERFORMANCE ----------------------
 
 elif st.session_state.page == "Performance":
-    st.title("📊 Mastery & Performance Analytics")
     completed = set(st.session_state.completed_lessons)
     passed_count = sum(1 for i in range(len(LESSONS)) if quiz_passed(i))
+    lvl_passed = sum(1 for v in st.session_state.level_best_scores.values() if v >= 18)
     best_fin = max(st.session_state.finale_history) if st.session_state.finale_history else None
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Chapters Studied", f"{len(completed)} / {len(LESSONS)}")
-    c2.metric("Topic Quizzes Passed", f"{passed_count} / {len(LESSONS)}")
-    c3.metric("Level Checkpoints Passed", f"{sum(1 for v in st.session_state.level_best_scores.values() if v >= 18)} / 6")
-    c4.metric("Best Grand Finale", f"{best_fin} / 25" if best_fin is not None else "Not attempted")
+    st.markdown("""
+    <div class="academy-banner">
+        <div class="geo-orb"></div>
+        <div class="geo-prism"></div>
+        <div class="academy-pill">TELEMETRY & DIAGNOSTIC ANALYTICS</div>
+        <h1 class="academy-title">Mastery & Performance Telemetry</h1>
+        <p class="academy-sub">Track chapter completion, mixed topic quiz scores, 6-level checkpoint results, and 50-question Grand Finale progression.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown(f"""
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-label">📘 Chapters Studied</div>
+            <div class="stat-val">{len(completed)} / {len(LESSONS)}</div>
+            <div class="stat-sub">{int(len(completed)/len(LESSONS)*100)}% Complete</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🧠 Topic Quizzes</div>
+            <div class="stat-val">{passed_count} / {len(LESSONS)}</div>
+            <div class="stat-sub">4.0/5 Required per Quiz</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🏅 Level Exams</div>
+            <div class="stat-val">{lvl_passed} / 6</div>
+            <div class="stat-sub">18/25 Required per Level</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🏆 Grand Finale Best</div>
+            <div class="stat-val">{f"{best_fin:.1f} / 50" if best_fin is not None else "—"}</div>
+            <div class="stat-sub">{len(st.session_state.finale_history)} Total Attempts</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.markdown("### Level Checkpoint Summary (25 Questions Each)")
     lvl_rows = []
@@ -4574,7 +5286,42 @@ elif st.session_state.page == "Performance":
 # ---------------------------- REFERENCE -----------------------
 
 elif st.session_state.page == "C Reference":
-    st.title("📖 C17 Plain-English Quick Reference")
+    st.markdown("""
+    <div class="academy-banner">
+        <div class="geo-orb"></div>
+        <div class="geo-prism"></div>
+        <div class="academy-pill">ISO C17 SYNTAX & COMPILER VAULT</div>
+        <h1 class="academy-title">C17 Plain-English Quick Reference</h1>
+        <p class="academy-sub">Production-safe C17 templates, pointer patterns, dynamic memory idioms, and strict GCC sanitizer flags.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <div class="showcase-grid">
+        <div class="panel-3d panel-left">
+            <div class="panel-icon">🛡️</div>
+            <div class="panel-title">Safe I/O & Strings</div>
+            <div class="panel-desc">Bounded line input and overflow-proof integer parsing.</div>
+            <div class="panel-row"><span>fgets + strcspn</span><span class="tag-cyan">Buffer-Safe</span></div>
+            <div class="panel-row"><span>strtol + errno</span><span class="tag-cyan">Strict CLI</span></div>
+        </div>
+        <div class="panel-3d panel-mid">
+            <div class="panel-icon">🧬</div>
+            <div class="panel-title">Pointers & Heap</div>
+            <div class="panel-desc">Out-parameters and leak-free dynamic allocation idioms.</div>
+            <div class="panel-row"><span>sizeof *ptr</span><span class="tag-violet">Type-Safe</span></div>
+            <div class="panel-row"><span>tmp = realloc(...)</span><span class="tag-violet">Leak-Free</span></div>
+        </div>
+        <div class="panel-3d panel-right">
+            <div class="panel-icon">⚙️</div>
+            <div class="panel-title">GCC Strict Flags</div>
+            <div class="panel-desc">Catch warnings and memory bugs at compile and test time.</div>
+            <div class="panel-row"><span>-std=c17 -Wall -Wextra</span><span class="tag-amber">Warnings</span></div>
+            <div class="panel-row"><span>-fsanitize=address,undefined</span><span class="tag-amber">Sanitizers</span></div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     reference = {
         "1. Program Skeleton": """#include <stdio.h>
 
@@ -4635,4 +5382,5 @@ if (errno == ERANGE || end == argv[1] || *end != '\\0') {
 # ----------------------------- FOOTER --------------------------
 
 st.divider()
-st.caption("LabLens AI v5.0 · 28 Chapters · Jargon-Decoded · Topic (5 Qs) -> Level (6 × 25 Qs) -> Unlimited Grand Finale.")
+st.caption("LabLens AI v5.0 · 28 Chapters · Jargon-Decoded · Mixed Topic Assessments -> Level Checkpoints -> Mixed-Format Grand Finale.")
+
