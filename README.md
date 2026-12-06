@@ -1,7 +1,9 @@
 # LabLens AI — Complete C17 Mastery Mentor
 
 An interactive, jargon-decoded C17 programming tutor and diagnostic assessment platform built with Streamlit for Homingo Hack Days Edition 01.
-
+### Live App & Video Demo
+- **Live Web App:** [Open LabLens AI on Streamlit Cloud](https://lablens-ai.streamlit.app)
+- **Video Walkthrough:** [Watch the 4-Minute Video Demo on Guidde](https://app.guidde.com/share/playbooks/6n8LLhq9Kkj7aR6wM6FqXq?origin=OottmcZpcnVjja2d8iXwoCHOf12&mode=videoAndDoc)
 ## Features
 - **28 Segregated Chapters (6 Levels):** Covers C17 foundations, control flow, arrays/strings, pointers mastery, structs/unions/files, and systems data structures.
 - **Plain-English Jargon Decoder:** Explains technical terms with synonyms, clear meanings, and daily-life examples.
